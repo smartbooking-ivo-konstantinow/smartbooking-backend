@@ -62,7 +62,15 @@ Completar en `.env` los valores vacíos:
 python -c "import secrets; print(secrets.token_urlsafe(50))"
 ```
 
-Las demás variables (`DB_NAME`, `DB_USER`, `DB_HOST`, `DB_PORT`, `DEBUG`) pueden quedar con los valores del ejemplo. El archivo `.env` está excluido del repositorio y nunca debe subirse.
+Las demás variables pueden quedar con los valores del ejemplo:
+
+| Variable | Para qué sirve |
+|---|---|
+| `DB_NAME`, `DB_USER`, `DB_HOST`, `DB_PORT` | Conexión con la base de datos del contenedor |
+| `DEBUG` | `True` en desarrollo. En producción debe ser `False` |
+| `ALLOWED_HOSTS` | Hosts desde los que se acepta la API, separados por comas. El valor del ejemplo (`localhost,127.0.0.1,10.0.2.2`) permite usar la app con el emulador (`10.0.2.2`) y con un celular por USB (`127.0.0.1`) |
+
+El archivo `.env` está excluido del repositorio y nunca debe subirse.
 
 ### 4. Levantar la base de datos
 
@@ -108,6 +116,8 @@ El Administrador también puede ingresar al panel de Django Admin: http://127.0.
 
 ## Endpoints
 
+### Autenticación y perfil
+
 | Método | Endpoint | Descripción | Acceso |
 |---|---|---|---|
 | POST | `/api/auth/register/` | Registro de usuario | Público |
@@ -115,6 +125,29 @@ El Administrador también puede ingresar al panel de Django Admin: http://127.0.
 | POST | `/api/auth/refresh/` | Renovación del access (con rotación) | Con refresh |
 | POST | `/api/auth/logout/` | Cierre de sesión (blacklist del refresh) | Autenticado |
 | GET | `/api/perfil/` | Datos del usuario autenticado | Autenticado |
+
+### Reservas
+
+| Método | Endpoint | Descripción | Acceso |
+|---|---|---|---|
+| GET | `/api/reservas/` | Listado de reservas | Usuario: las propias · Administrador: todas |
+| POST | `/api/reservas/` | Creación de una reserva | Autenticado |
+| GET | `/api/reservas/{id}/` | Detalle de una reserva | Dueño o Administrador |
+| PUT | `/api/reservas/{id}/` | Modificación completa | Dueño o Administrador |
+| PATCH | `/api/reservas/{id}/` | Modificación parcial | Dueño o Administrador |
+| DELETE | `/api/reservas/{id}/` | Cancelación | Dueño o Administrador |
+
+Si un usuario intenta acceder a una reserva ajena, la API responde **404** (no revela que la reserva existe).
+
+## Reglas de negocio
+
+| Regla | Descripción | Dónde se valida |
+|---|---|---|
+| RN01 | Dos reservas no pueden superponerse en la misma franja horaria | Backend |
+| RN02 | No se puede reservar en una fecha u horario pasados | App y backend |
+| RN03 | La hora de fin debe ser posterior a la de inicio | App, backend y base de datos |
+| RN04 | El Administrador ve y gestiona todas las reservas | Backend |
+| RN05 | Un Usuario solo ve y gestiona sus propias reservas | Backend |
 
 ## Pruebas de la API (Postman)
 
@@ -124,12 +157,17 @@ La colección está en `tests/api/smartbooking.postman_collection.json`.
 2. Crear un entorno con la variable `base_url` = `http://127.0.0.1:8000/api` y seleccionarlo.
 3. Ejecutar **Login**: los tokens se guardan solos en el entorno para las demás solicitudes.
 
+El access dura 15 minutos: si una solicitud devuelve 401, volver a ejecutar **Login**.
+
 ## Seguridad
 
 - Contraseñas con mínimo 9 caracteres, letras, números y un carácter especial
 - JWT: access de 15 minutos, refresh de 1 día, rotación y blacklist
 - Permiso por defecto `IsAuthenticated` (cerrado por defecto)
-- Secretos en `.env`, fuera del repositorio
+- Cada usuario accede solo a sus propias reservas (protección contra IDOR)
+- El usuario de una reserva se toma del token, nunca del cuerpo de la solicitud
+- Secretos y configuración en `.env`, fuera del repositorio
+- `ALLOWED_HOSTS` restringido a los hosts conocidos
 - Intentos de login fallidos registrados en `logs/security.log`, sin contraseñas ni tokens
 
 El Plan de Seguridad completo está en la [Wiki del proyecto](https://github.com/smartbooking-ivo-konstantinow/smartbooking-app/wiki/Ciberseguridad).
@@ -141,5 +179,6 @@ El Plan de Seguridad completo está en la [Wiki del proyecto](https://github.com
 | `docker compose` no conecta con Docker | Abrir Docker Desktop y esperar a que diga *Engine running* |
 | El puerto 3306 está ocupado | Hay otro MySQL instalado: en `docker-compose.yml` cambiar a `"3307:3306"` y en `.env` poner `DB_PORT=3307` |
 | `MySQL 8.4 or later is required` | Usar la imagen `mysql:8.4` del `docker-compose.yml` (no otra versión) |
+| `400 Bad Request` / `DisallowedHost` | El host no está en `ALLOWED_HOSTS`: revisar esa variable en `.env` (paso 3) y reiniciar el servidor |
 | `detected dubious ownership` en Git | La carpeta se clonó como administrador: volver a clonarla desde una terminal normal |
 | El servidor deja de responder | En Windows, un clic dentro de la terminal la pausa: presionar **Esc** |
