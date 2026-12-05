@@ -13,11 +13,12 @@ class ReservaSerializer(serializers.ModelSerializer):
         fields = ('id', 'usuario', 'fecha', 'hora_inicio', 'hora_fin', 'motivo')
         read_only_fields = ('usuario',)
 
-    def validate(self, data):
-        fecha = data['fecha']
-        hora_inicio = data['hora_inicio']
-        hora_fin = data['hora_fin']
-
+   def validate(self, data):
+        # En PATCH solo llegan los campos enviados: los que faltan se toman de la reserva actual
+        reserva = self.instance
+        fecha = data.get('fecha', reserva.fecha if reserva else None)
+        hora_inicio = data.get('hora_inicio', reserva.hora_inicio if reserva else None)
+        hora_fin = data.get('hora_fin', reserva.hora_fin if reserva else None)
         # RN03: la hora de fin debe ser posterior a la de inicio
         if hora_fin <= hora_inicio:
             raise serializers.ValidationError(
