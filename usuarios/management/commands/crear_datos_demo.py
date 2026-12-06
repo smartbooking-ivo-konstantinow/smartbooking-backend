@@ -23,12 +23,19 @@ USUARIOS_DEMO = [
         'last_name': 'Pérez',
         'es_admin': False,
     },
+        {
+        'email': 'atacante@mail.com',
+        'password': 'Clave#123',
+        'first_name': 'Eve',
+        'last_name': 'Mal',
+        'es_admin': False,
+    },
 ]
 
 
 class Command(BaseCommand):
-    help = 'Crea los usuarios de demostración (Administrador y Usuario).'
-
+    help = 'Crea los usuarios de demostración (Administrador, Usuario y Usuario para pruebas de seguridad).'
+    
     def handle(self, *args, **options):
         if not settings.DEBUG:
             raise CommandError(
