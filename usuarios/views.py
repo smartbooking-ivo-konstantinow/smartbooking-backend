@@ -47,7 +47,7 @@ class LogoutView(APIView):
         return Response(status=status.HTTP_204_NO_CONTENT)
     
 
-class PerfilView(generics.RetrieveAPIView):
+class PerfilView(generics.RetrieveUpdateAPIView):
     serializer_class = PerfilSerializer   
 
     def get_object(self):

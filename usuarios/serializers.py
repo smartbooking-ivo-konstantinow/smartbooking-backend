@@ -28,6 +28,12 @@ class PerfilSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuario
         fields = ('id', 'email', 'first_name', 'last_name', 'rol')
+        read_only_fields = ('id', 'email', 'rol')
+        extra_kwargs = {
+            'first_name': {'allow_blank': False},
+            'last_name': {'allow_blank': False},
+        }
+    
 
 
 class UsuarioAdminSerializer(serializers.ModelSerializer):
