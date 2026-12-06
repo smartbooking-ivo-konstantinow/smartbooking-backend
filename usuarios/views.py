@@ -1,3 +1,5 @@
+import logging
+from rest_framework import viewsets
 from rest_framework import generics
 from rest_framework.permissions import AllowAny
 from rest_framework import status
@@ -7,7 +9,11 @@ from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
 from .serializers import RegistroSerializer
 from .serializers import PerfilSerializer
+from .models import Usuario
+from .permissions import EsAdministrador
+from .serializers import UsuarioAdminSerializer
 
+logger = logging.getLogger('security')
 
 class RegistroView(generics.CreateAPIView):
     serializer_class = RegistroSerializer
@@ -46,3 +52,17 @@ class PerfilView(generics.RetrieveAPIView):
 
     def get_object(self):
         return self.request.user
+    
+class UsuarioViewSet(viewsets.ModelViewSet):
+    queryset = Usuario.objects.all().order_by('email')
+    serializer_class = UsuarioAdminSerializer
+    permission_classes = [EsAdministrador]
+    http_method_names = ['get', 'patch', 'head', 'options']
+
+    def perform_update(self, serializer):
+        cambios = dict(serializer.validated_data)
+        usuario = serializer.save()
+        logger.info(
+            'Administrador %s modificó al usuario %s: %s',
+            self.request.user.email, usuario.email, cambios,
+        )
