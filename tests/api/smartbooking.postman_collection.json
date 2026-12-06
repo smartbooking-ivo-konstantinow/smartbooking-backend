@@ -1,9 +1,10 @@
 {
   "info": {
-    "_postman_id": "7cbad7cf-6dca-4945-b384-b4cb7a470ed2",
+    "_postman_id": "69e5f7e6-bbc3-4e65-8e55-ba004cc7d3e2",
     "name": "SmartBooking API",
     "description": "Pruebas de la API de SmartBooking. Requiere el entorno Local (base_url = http://127.0.0.1:8000/api) y los usuarios de `python manage.py crear_datos_demo`. Ejecutar la colección completa en orden.",
-    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_exporter_id": "38008929"
   },
   "item": [
     {
@@ -34,7 +35,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/login/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"prueba@mail.com\",\n    \"password\": \"Clave#123\"\n}",
@@ -43,6 +43,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
             }
           },
           "response": []
@@ -72,7 +83,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/login/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"admin@smartbooking.com\",\n    \"password\": \"Admin#2026\"\n}",
@@ -81,6 +91,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
             }
           },
           "response": []
@@ -110,7 +131,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/login/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"atacante@mail.com\",\n    \"password\": \"Clave#123\"\n}",
@@ -119,6 +139,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
             }
           },
           "response": []
@@ -144,7 +175,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/login/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"prueba@mail.com\",\n    \"password\": \"Incorrecta#1\"\n}",
@@ -153,6 +183,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
             }
           },
           "response": []
@@ -185,7 +226,163 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/perfil/"
+            "url": {
+              "raw": "{{base_url}}/perfil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-29 · Editar perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Editar perfil: 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Actualiza el nombre\", () => pm.expect(pm.response.json().first_name).to.eql(\"Ana María\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"first_name\": \"Ana María\", \r\n\"last_name\": \"Pérez\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/perfil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-30 · Editar perfil intentando cambiar el rol (asignación masiva)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Editar perfil con rol: 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"El rol no cambia (campo de solo lectura)\", () => pm.expect(pm.response.json().rol).to.eql(\"USUARIO\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"first_name\": \"Ana\", \r\n\"last_name\": \"Pérez\", \r\n\"rol\": \"ADMIN\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/perfil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                ""
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "AUT-API-31 · Editar perfil con nombre vacío (400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Nombre vacío: 400\", () => pm.response.to.have.status(400));",
+                  "pm.test(\"Informa el error en el nombre\", () => pm.expect(pm.response.json()).to.have.property(\"first_name\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{access}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "method": "PUT",
+            "header": [],
+            "body": {
+              "mode": "raw",
+              "raw": "{\"first_name\": \"\", \r\n\"last_name\": \"Pérez\"}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{base_url}}/perfil/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "perfil",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -209,7 +406,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/register/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"nuevo{{$timestamp}}@mail.com\",\n    \"password\": \"Clave#123\",\n    \"first_name\": \"Juan\",\n    \"last_name\": \"Gómez\"\n}",
@@ -218,6 +414,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register",
+                ""
+              ]
             }
           },
           "response": []
@@ -242,7 +449,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/register/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"debil{{$timestamp}}@mail.com\",\n    \"password\": \"12345\",\n    \"first_name\": \"Juan\",\n    \"last_name\": \"Gómez\"\n}",
@@ -251,6 +457,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "register",
+                ""
+              ]
             }
           },
           "response": []
@@ -281,7 +498,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/refresh/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"refresh\": \"{{refresh}}\"\n}",
@@ -290,6 +506,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh",
+                ""
+              ]
             }
           },
           "response": []
@@ -320,7 +547,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/logout/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"refresh\": \"{{refresh}}\"\n}",
@@ -329,6 +555,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout",
+                ""
+              ]
             }
           },
           "response": []
@@ -359,7 +596,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/logout/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"refresh\": \"{{refresh}}\"\n}",
@@ -368,6 +604,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/logout/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "logout",
+                ""
+              ]
             }
           },
           "response": []
@@ -391,7 +638,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/refresh/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"refresh\": \"{{refresh}}\"\n}",
@@ -400,6 +646,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/refresh/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "refresh",
+                ""
+              ]
             }
           },
           "response": []
@@ -428,7 +685,16 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/reservas/"
+            "url": {
+              "raw": "{{base_url}}/reservas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -472,7 +738,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/reservas/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"fecha\": \"{{fecha_manana}}\",\n    \"hora_inicio\": \"06:00\",\n    \"hora_fin\": \"06:30\",\n    \"motivo\": \"Prueba automatizada\"\n}",
@@ -481,6 +746,16 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/reservas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                ""
+              ]
             }
           },
           "response": []
@@ -515,7 +790,16 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/reservas/"
+            "url": {
+              "raw": "{{base_url}}/reservas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -545,7 +829,17 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/reservas/{{reserva_id}}/"
+            "url": {
+              "raw": "{{base_url}}/reservas/{{reserva_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reserva_id}}",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -577,7 +871,6 @@
             },
             "method": "PATCH",
             "header": [],
-            "url": "{{base_url}}/reservas/{{reserva_id}}/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"motivo\": \"Prueba PATCH\"\n}",
@@ -586,6 +879,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/reservas/{{reserva_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reserva_id}}",
+                ""
+              ]
             }
           },
           "response": []
@@ -618,7 +922,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/reservas/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"fecha\": \"{{fecha_manana}}\",\n    \"hora_inicio\": \"06:00\",\n    \"hora_fin\": \"06:30\",\n    \"motivo\": \"Superpuesta\"\n}",
@@ -627,6 +930,16 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/reservas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                ""
+              ]
             }
           },
           "response": []
@@ -659,7 +972,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/reservas/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"fecha\": \"2020-01-01\",\n    \"hora_inicio\": \"10:00\",\n    \"hora_fin\": \"11:00\",\n    \"motivo\": \"Pasado\"\n}",
@@ -668,6 +980,16 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/reservas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                ""
+              ]
             }
           },
           "response": []
@@ -699,7 +1021,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/reservas/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"fecha\": \"{{fecha_manana}}\",\n    \"hora_inicio\": \"12:00\",\n    \"hora_fin\": \"11:00\",\n    \"motivo\": \"Invertida\"\n}",
@@ -708,6 +1029,16 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/reservas/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                ""
+              ]
             }
           },
           "response": []
@@ -738,7 +1069,17 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/reservas/{{reserva_id}}/"
+            "url": {
+              "raw": "{{base_url}}/reservas/{{reserva_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reserva_id}}",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -768,7 +1109,17 @@
             },
             "method": "DELETE",
             "header": [],
-            "url": "{{base_url}}/reservas/{{reserva_id}}/"
+            "url": {
+              "raw": "{{base_url}}/reservas/{{reserva_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reserva_id}}",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -799,7 +1150,17 @@
             },
             "method": "DELETE",
             "header": [],
-            "url": "{{base_url}}/reservas/{{reserva_id}}/"
+            "url": {
+              "raw": "{{base_url}}/reservas/{{reserva_id}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "reservas",
+                "{{reserva_id}}",
+                ""
+              ]
+            }
           },
           "response": []
         }
@@ -843,7 +1204,16 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/usuarios/"
+            "url": {
+              "raw": "{{base_url}}/usuarios/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -873,7 +1243,16 @@
             },
             "method": "GET",
             "header": [],
-            "url": "{{base_url}}/usuarios/"
+            "url": {
+              "raw": "{{base_url}}/usuarios/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                ""
+              ]
+            }
           },
           "response": []
         },
@@ -904,7 +1283,6 @@
             },
             "method": "PATCH",
             "header": [],
-            "url": "{{base_url}}/usuarios/{{id_prueba}}/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"is_active\": false\n}",
@@ -913,6 +1291,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{id_prueba}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{id_prueba}}",
+                ""
+              ]
             }
           },
           "response": []
@@ -938,7 +1327,6 @@
             },
             "method": "POST",
             "header": [],
-            "url": "{{base_url}}/auth/login/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"email\": \"prueba@mail.com\",\n    \"password\": \"Clave#123\"\n}",
@@ -947,6 +1335,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "auth",
+                "login",
+                ""
+              ]
             }
           },
           "response": []
@@ -979,7 +1378,6 @@
             },
             "method": "PATCH",
             "header": [],
-            "url": "{{base_url}}/usuarios/{{id_admin}}/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"is_active\": false\n}",
@@ -988,6 +1386,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{id_admin}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{id_admin}}",
+                ""
+              ]
             }
           },
           "response": []
@@ -1020,7 +1429,6 @@
             },
             "method": "PATCH",
             "header": [],
-            "url": "{{base_url}}/usuarios/{{id_prueba}}/",
             "body": {
               "mode": "raw",
               "raw": "{\n    \"is_active\": true\n}",
@@ -1029,6 +1437,17 @@
                   "language": "json"
                 }
               }
+            },
+            "url": {
+              "raw": "{{base_url}}/usuarios/{{id_prueba}}/",
+              "host": [
+                "{{base_url}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{id_prueba}}",
+                ""
+              ]
             }
           },
           "response": []
