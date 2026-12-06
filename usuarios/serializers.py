@@ -28,3 +28,24 @@ class PerfilSerializer(serializers.ModelSerializer):
     class Meta:
         model = Usuario
         fields = ('id', 'email', 'first_name', 'last_name', 'rol')
+
+
+class UsuarioAdminSerializer(serializers.ModelSerializer):
+
+    class Meta:
+        model = Usuario
+        fields = ('id', 'email', 'first_name', 'last_name', 'rol', 'is_active')
+        read_only_fields = ('id', 'email', 'first_name', 'last_name')
+
+    def validate(self, data):
+        admin = self.context['request'].user
+        if self.instance == admin:
+            if data.get('is_active') is False:
+                raise serializers.ValidationError(
+                    {'is_active': 'No podés desactivar tu propia cuenta.'}
+                )
+            if 'rol' in data and data['rol'] != admin.rol:
+                raise serializers.ValidationError(
+                    {'rol': 'No podés cambiar tu propio rol.'}
+                )
+        return data
