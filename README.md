@@ -168,7 +168,7 @@ El access dura 15 minutos: si una solicitud devuelve 401, volver a ejecutar **Lo
 - El usuario de una reserva se toma del token, nunca del cuerpo de la solicitud
 - Secretos y configuración en `.env`, fuera del repositorio
 - `ALLOWED_HOSTS` restringido a los hosts conocidos
-- Intentos de login fallidos registrados en `logs/security.log`, sin contraseñas ni tokens
+- Auditoría en `logs/security.log`: intentos de login fallidos, accesos denegados (403), intentos sobre recursos ajenos (404) y modificaciones administrativas. Cada registro incluye fecha y hora, usuario, acción, recurso y resultado, sin contraseñas ni tokens
 
 El Plan de Seguridad completo está en la [Wiki del proyecto](https://github.com/smartbooking-ivo-konstantinow/smartbooking-app/wiki/Ciberseguridad).
 
