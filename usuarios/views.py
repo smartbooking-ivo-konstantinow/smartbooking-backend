@@ -1,24 +1,24 @@
 import logging
-from rest_framework import viewsets
-from rest_framework import generics
+
+from rest_framework import generics, status, viewsets
 from rest_framework.permissions import AllowAny
-from rest_framework import status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from rest_framework_simplejwt.exceptions import TokenError
 from rest_framework_simplejwt.tokens import RefreshToken
-from .serializers import RegistroSerializer
-from .serializers import PerfilSerializer
+
 from .models import Usuario
 from .permissions import EsAdministrador
-from .serializers import UsuarioAdminSerializer
+from .serializers import PerfilSerializer, RegistroSerializer, UsuarioAdminSerializer
 
 logger = logging.getLogger('security')
+
 
 class RegistroView(generics.CreateAPIView):
     serializer_class = RegistroSerializer
     permission_classes = [AllowAny]
-    
+
+
 class LogoutView(APIView):
 
     def post(self, request):
@@ -38,6 +38,10 @@ class LogoutView(APIView):
             )
 
         if str(token['user_id']) != str(request.user.id):
+            logger.warning(
+                'usuario=%s accion=%s recurso=%s resultado=403',
+                request.user.email, request.method, request.path,
+            )
             return Response(
                 {'detail': 'No podés cerrar la sesión de otro usuario.'},
                 status=status.HTTP_403_FORBIDDEN,
@@ -45,14 +49,15 @@ class LogoutView(APIView):
 
         token.blacklist()
         return Response(status=status.HTTP_204_NO_CONTENT)
-    
+
 
 class PerfilView(generics.RetrieveUpdateAPIView):
-    serializer_class = PerfilSerializer   
+    serializer_class = PerfilSerializer
 
     def get_object(self):
         return self.request.user
-    
+
+
 class UsuarioViewSet(viewsets.ModelViewSet):
     queryset = Usuario.objects.all().order_by('email')
     serializer_class = UsuarioAdminSerializer
@@ -63,6 +68,6 @@ class UsuarioViewSet(viewsets.ModelViewSet):
         cambios = dict(serializer.validated_data)
         usuario = serializer.save()
         logger.info(
-            'Administrador %s modificó al usuario %s: %s',
-            self.request.user.email, usuario.email, cambios,
+            'usuario=%s accion=modificar_usuario recurso=%s objetivo=%s resultado=ok cambios=%s',
+            self.request.user.email, self.request.path, usuario.email, cambios,
         )
