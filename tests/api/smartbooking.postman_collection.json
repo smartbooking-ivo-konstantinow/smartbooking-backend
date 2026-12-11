@@ -297,8 +297,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Editar perfil con rol: 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"El rol no cambia (campo de solo lectura)\", () => pm.expect(pm.response.json().rol).to.eql(\"USUARIO\"));"
-                ]
+                  "pm.test(\"Los campos editables sí se actualizan\", () => pm.expect(pm.response.json().first_name).to.eql(\"Ana\"));",
+                  "pm.test(\"El rol no cambia (campo de solo lectura)\", () => pm.expect(pm.response.json().rol).to.eql(\"USUARIO\"));"                ]
               }
             }
           ],
@@ -313,7 +313,7 @@
                 }
               ]
             },
-            "method": "GET",
+            "method": "PUT",
             "header": [],
             "body": {
               "mode": "raw",
